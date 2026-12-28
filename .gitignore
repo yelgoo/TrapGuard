@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+.env
+.env.*
+*.zip
+*.log
+*.csv
+*.xlsx
+private/
+Vertrieb.md
+.DS_Store

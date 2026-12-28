@@ -1,0 +1,78 @@
+"""Run python test.py with Playwright and Chromium installed."""
+from pathlib import Path
+import argparse
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parent
+
+
+def check(browser, url, width, height, capture):
+    page = browser.new_page(viewport={"width": width, "height": height})
+    errors, requests = [], []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.on("request", lambda req: requests.append(req.url))
+    page.set_default_timeout(4000)
+    page.goto(url)
+    page.evaluate("document.fonts.ready")
+    page.wait_for_timeout(800)
+    find = page.locator
+
+    def snap(name):
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        if capture:
+            page.screenshot(path=ROOT / "docs" / (name + ".png"))
+
+    snap("landing" if width > 500 else "mobile")
+    sphere = find("canvas").first
+    before = sphere.screenshot()
+    sphere.click()
+    page.wait_for_timeout(220)
+    assert before != sphere.screenshot(), "Expected an animated canvas"
+    demo = page.get_by_role("button", name="Open demo").first
+    demo.click()
+    expect(find("#app h1")).to_have_text("Overview")
+    snap("dashboard" if width > 500 else "mobile-dashboard")
+    find(".tabs button").last.click()
+    page.get_by_role("button", name="New trap").click()
+    find("#name").fill("Training sample")
+    find("#form button").click()
+    item = find(".entry").filter(has_text="Training sample").first
+    for active in (False, True):
+        find("#toggle").click()
+        if not find("#toggle").is_visible():
+            item.click()
+        expect(find("#simulate")).to_have_count(int(active))
+    find("#level").select_option(label="Medium")
+    find("#simulate").click()
+    expect(find("#modal")).to_contain_text("Suggested response")
+    snap("alert" if width > 500 else "mobile-alert")
+    find("#resolve").click()
+    page.reload()
+    demo.click()
+    find("nav button").last.click()
+    item.click()
+    expect(find("#resolve")).to_have_text("Reopen alert")
+    find("#resolve").click()
+    find("#settings").click()
+    find("#reset").click()
+    find("#confirm").click()
+    find("nav button").nth(1).click()
+    expect(item).to_have_count(0)
+    find("#homeBack").click()
+    expect(find("#site")).to_be_visible()
+    assert not errors, errors
+    assert not [r for r in requests if r.startswith("http") and r != url], requests
+    print(width, "PASS")
+    page.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--capture", action="store_true")
+    parser.add_argument("--url", default=(ROOT / "index.html").as_uri())
+    args = parser.parse_args()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        for size in [(1440, 900), (390, 844)]:
+            check(browser, args.url, *size, args.capture)
+        browser.close()
