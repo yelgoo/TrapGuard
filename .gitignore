@@ -9,3 +9,4 @@ __pycache__/
 private/
 Vertrieb.md
 .DS_Store
+.wrangler/

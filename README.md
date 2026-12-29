@@ -2,6 +2,10 @@
 
 # TrapGuard AI
 
+[Try three quick drills](https://trapguard.pages.dev/#drills) · [Übungen auf Deutsch](https://trapguard.pages.dev/#drills-de) · [Give feedback](https://github.com/yelgoo/TrapGuard/issues/new?template=drill.yml)
+
+**Pilot invitation:** Pick one case before reading the explanation. Ask a teammate to decide independently. Which clue changed your minds? Share only fictional details. No sign-up is needed to practice. GitHub feedback is public.
+
 **An unexpected payroll file alert just appeared. Was it a person, a preview service, or something else?** Give your team ten minutes to decide what evidence they need and who should take the next step.
 
 [Open the live demo](https://trapguard.pages.dev/) · [Run the first exercise](docs/exercise.md) · [Contribute](CONTRIBUTING.md)
@@ -57,7 +61,7 @@ A single static document contains the interface, sample records, interaction log
 With Git and Python 3 installed, run the following in a terminal.
 
 ```sh
-git clone https://github.com/eltrikz/TrapGuard.git
+git clone https://github.com/yelgoo/TrapGuard.git
 cd TrapGuard
 python -m http.server 8000 --bind 127.0.0.1
 ```
@@ -116,3 +120,7 @@ Proposals for evaluation, with no release commitments.
 ## Contributing and rights
 
 See [the contribution guide](CONTRIBUTING.md). Please use fictional examples in all reports. TrapGuard is available under the [MIT License](LICENSE). The bundled Geist font is covered by its separate SIL Open Font License 1.1 notice embedded in `index.html`.
+
+## Maintainer checks
+
+Run python test.py before publishing. The suite also checks all three drills in English and German at both viewport sizes. [Workflow template](docs/browser-checks.yml) is available for maintainers with workflow permission. Copy it to .github/workflows/checks.yml to enable GitHub Actions.

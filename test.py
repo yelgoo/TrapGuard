@@ -23,6 +23,21 @@ def check(browser, url, width, height, capture):
             page.screenshot(path=ROOT / "docs" / (name + ".png"))
 
     snap("landing" if width > 500 else "mobile")
+    drill = find("#drills")
+    page.locator('a[href="#drills"]').first.click()
+    expect(drill).to_be_in_viewport()
+    for lang in ("en", "de"):
+        expect(drill).to_have_attribute("lang", lang)
+        for i, correct in enumerate((1, 0, 2)):
+            expect(drill.locator("[data-case]").nth(i)).to_have_attribute("aria-pressed", "true")
+            for choice in ((correct+1)%3, correct):
+                drill.locator("[data-answer]").nth(choice).click()
+                expected = ("Good choice", "Gute Wahl") if choice == correct else ("Review your decision", "Entscheidung prüfen")
+                expect(drill.locator(".answer")).to_contain_text(expected[lang=="de"])
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+            drill.locator("[data-next]").click()
+        drill.locator("[data-lang]").click()
+    page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
     sphere = find("canvas").first
     before = sphere.screenshot()
     sphere.click()

@@ -1,0 +1,25 @@
+name: Exercise feedback
+description: Help improve a fictional training case (English or German)
+title: "[Drill] "
+body:
+  - type: markdown
+    attributes:
+      value: This is public. Use fictional examples only. Do not share screenshots of real systems, personal data or customer details.
+  - type: dropdown
+    id: exercise
+    attributes:
+      label: Which exercise?
+      options:
+        - Payroll preview
+        - Shared link
+        - Backup exception
+        - Dashboard handoff
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Which clue changed your decision, or what was unclear?
+      description: English or German is fine. Tell us what you would change.
+    validations:
+      required: true
