@@ -86,13 +86,22 @@ For an authorized deployment, make a clean folder containing only `index.html` a
 - Reset replaces examples in this browser. Clear site data to remove the saved workspace. There is no cross-device sync or audit trail.
 - A simulated event cannot detect, contain or confirm an incident. Follow your organization's approved process for real alerts.
 
+## Practice an incident handoff
+
+Open an alert and expand **Exercise handoff**. Write down what you observed, two plausible explanations, the evidence you need, an owner with a deadline, and a decision with a reopening condition. Each nonblank field counts once. A score of 5/5 means all fields contain text. A facilitator still needs to check the reasoning.
+
+Notes save separately for each alert in this browser. Download a plain text report before leaving a shared device, then reset the example data. Resetting the demo does not remove downloaded reports. Use fictional details only.
+
+For a first team session, use the [ten-minute exercise](docs/exercise.md) and [pilot feedback sheet](docs/pilot.md).
+
 ## Roadmap
 
 Proposals for evaluation, with no release commitments.
 
 - [ ] Compare written handoffs against a facilitator rubric.
 - [ ] Test scenario packs with MSP service desks.
-- [ ] Explore opt-in local exports and accessible alternatives to charts.
+- [x] Export a single exercise handoff locally as plain text.
+- [ ] Provide accessible alternatives to charts.
 
 ## FAQ
 
@@ -106,4 +115,4 @@ Proposals for evaluation, with no release commitments.
 
 ## Contributing and rights
 
-See [the contribution guide](CONTRIBUTING.md). Please use fictional examples in all reports. No open-source license is granted for the application code. The bundled Geist font is covered by its separate SIL Open Font License 1.1 notice embedded in `index.html`.
+See [the contribution guide](CONTRIBUTING.md). Please use fictional examples in all reports. TrapGuard is available under the [MIT License](LICENSE). The bundled Geist font is covered by its separate SIL Open Font License 1.1 notice embedded in `index.html`.

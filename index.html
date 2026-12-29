@@ -144,9 +144,56 @@ function trap(i){
  $('toggle').onclick=()=>{t.active=!t.active;commit()}
  if(t.active)$('simulate').onclick=()=>{let id=data.events.length;data.events.unshift({id,t:i,at:Date.now(),level:$('level').value,ip:'198.51.100.27',done:false});save();go('Alerts');alertInfo(id)}
 }
+const prompts = [
+ ['fact','Observed fact','What did the alert show?'],
+ ['causes','Two hypotheses','Name two possible explanations.'],
+ ['evidence','Missing evidence','What would distinguish them?'],
+ ['owner','Owner and deadline','Who checks next, and by when?'],
+ ['decision','Decision and reopening condition','What would change your decision?']
+]
+function handoff(event,trap) {
+ const panel = document.createElement('details')
+ panel.id = 'brief'
+ panel.style.marginTop = '16px'
+ panel.innerHTML = '<summary style="cursor:pointer;font-weight:600">Exercise handoff · <span id="score"></span></summary>'+
+  '<progress max="5" aria-label="Fields completed" style="width:100%;accent-color:#287659"></progress>'+
+  '<small>Fictional details only. The score measures completeness, not accuracy.</small>'+
+  prompts.map(([key,label,hint]) => '<label style="display:block;margin:12px 0 4px" for="field-'+key+'">'+label+'</label>'+
+    '<textarea style="font:inherit;color:inherit;background:transparent;border:1px solid #8894a8;border-radius:8px;padding:9px;width:100%;resize:vertical" id="field-'+key+'" rows="2" maxlength="500" placeholder="'+hint+'"></textarea>').join('')+
+  '<small role="status" id="storage"></small><button class="soft" id="download">Download handoff (.txt)</button>'
+ $('resolve').before(panel)
+ const fields = prompts.map(([key]) => $('field-'+key))
+ fields.forEach((field,i) => { field.value = event.notes?.[prompts[i][0]] || '' })
+ function update(changed) {
+  const count = fields.filter(f => f.value.trim()).length
+  if(changed) {
+   event.notes = Object.fromEntries(prompts.map(([key],i) => [key,fields[i].value]))
+   save()
+  }
+  $('score').textContent = count+' / 5'
+  panel.querySelector('progress').value = count
+  $('storage').textContent = memory ? 'Storage unavailable. Download before leaving.' :
+   (changed || event.notes ? 'Saved in this browser.' : 'Notes save in this browser.')
+  $('download').disabled = !count
+ }
+ panel.oninput = () => update(true)
+ update(false)
+ $('download').onclick = () => {
+  const report = ['TrapGuard | Fictional training exercise',trap.name,acts[types.indexOf(trap.type)],
+   new Date(event.at).toISOString(),event.level,event.done?'Resolved':'Open',
+   'Completed fields: '+$('score').textContent,
+   ...prompts.map(([,label],i) => '\n'+label+'\n'+(fields[i].value.trim() || '[unanswered]'))]
+  const link = document.createElement('a')
+  link.download = 'trapguard-handoff-'+event.at+'.txt'
+  link.href = URL.createObjectURL(new Blob([report.join('\n')],{type:'text/plain;charset=utf-8'}))
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href),30000)
+ }
+}
 function alertInfo(id){
  let e=data.events.find(r=>r.id==id),t=data.traps[e.t],i=types.indexOf(t.type)
  show('Alert details',nameCell(t,acts[i])+`<div class="meta">${new Date(e.at).toLocaleString()} · ${e.ip}</div><span class="level ${e.level}">${e.level}</span> <span class="level">${e.done?'Resolved':'Open'}</span><aside><h3>Suggested response</h3><p>${advice[i]}</p></aside><small>Simulated access · Rule-based guidance</small><button class="primary" id="resolve">${e.done?'Reopen alert':'Mark as resolved'}</button>`)
+ handoff(e,t)
  $('resolve').onclick=()=>{e.done=!e.done;commit()}
 }
 $('settings').innerHTML=icon('settings',23)

@@ -18,7 +18,7 @@ The facilitator reveals that a preview service was enabled yesterday. There is n
 
 ### Minutes 8–10 · Handoff
 
-Write a short update using the fields below. Either keep the alert open or resolve it and explain when to reopen it.
+Expand **Exercise handoff** in the alert and fill out the fields below, or use this table on paper. Decide whether to keep the alert open or resolve it. Explain when to reopen it. Set the alert status before downloading the final report. Reopen the details to download it.
 
 | Field | Your answer |
 | --- | --- |

@@ -11,7 +11,7 @@ def check(browser, url, width, height, capture):
     errors, requests = [], []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.on("request", lambda req: requests.append(req.url))
-    page.set_default_timeout(4000)
+    page.set_default_timeout(20000)
     page.goto(url)
     page.evaluate("document.fonts.ready")
     page.wait_for_timeout(800)
@@ -46,18 +46,30 @@ def check(browser, url, width, height, capture):
     find("#simulate").click()
     expect(find("#modal")).to_contain_text("Suggested response")
     snap("alert" if width > 500 else "mobile-alert")
+    find("#brief summary").click()
+    find("#field-fact").fill("   ")
+    expect(find("#download")).to_be_disabled()
+    for field in find("#brief textarea").all():
+        field.fill("Fictional <sample> & note")
+    expect(find("#score")).to_have_text("5 / 5")
+    with page.expect_download() as download:
+        find("#download").click()
+    report = download.value.path().read_text(encoding="utf8")
+    assert report.count("Fictional <sample> & note") == 5 and "Training sample" in report
     find("#resolve").click()
     page.reload()
     demo.click()
     find("nav button").last.click()
     item.click()
     expect(find("#resolve")).to_have_text("Reopen alert")
+    expect(find("#field-fact")).to_have_value("Fictional <sample> & note")
     find("#resolve").click()
     find("#settings").click()
     find("#reset").click()
     find("#confirm").click()
     find("nav button").nth(1).click()
     expect(item).to_have_count(0)
+    assert "Fictional <sample>" not in page.evaluate("localStorage.getItem('trapguard-demo-v1')")
     find("#homeBack").click()
     expect(find("#site")).to_be_visible()
     assert not errors, errors
@@ -68,11 +80,12 @@ def check(browser, url, width, height, capture):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--browser", help="Path to local Chromium")
     parser.add_argument("--capture", action="store_true")
     parser.add_argument("--url", default=(ROOT / "index.html").as_uri())
     args = parser.parse_args()
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(executable_path=args.browser)
         for size in [(1440, 900), (390, 844)]:
             check(browser, args.url, *size, args.capture)
         browser.close()

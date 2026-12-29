@@ -6,4 +6,4 @@ For a proposed change, keep the application self-contained, preserve keyboard ac
 
 Run `python test.py` as described in the README. Check both desktop and mobile layouts, including the dialog. For visual changes, attach a screenshot from a clean browser profile with no private information. Describe test results and remaining limitations in the pull request.
 
-The application has no open-source license. Discuss permissions with the maintainer before distributing derivatives.
+Contributions are provided under the [MIT License](LICENSE). The embedded Geist font retains its separate SIL Open Font License 1.1.
