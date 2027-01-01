@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrapGuard / Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:5vw 5%;max-width:880px;background:#0a1419;color:#edf8f7;font:17px/1.55 system-ui;overflow-wrap:anywhere}
+header{display:flex;justify-content:space-between}a,summary,b,small{color:#a1efcf}small{letter-spacing:.14em}
+section,details{margin:2rem 0;border-radius:20px;background:#13252b;padding:clamp(16px,4vw,36px)}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.12;margin:.6em 0}
+input,textarea,button{font:inherit;color:inherit;background:#0c1a20;border:1px solid #426267;border-radius:10px;padding:12px;width:100%;margin:6px 0;text-align:left}
+button,summary{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:#a1efcf;color:#a1efcf}
+button.primary{background:#a1efcf;color:#09221a;width:auto;font-weight:bold}
+label{display:block;margin-top:12px}input[type=radio]{width:auto}#error{color:#ffb390}
+@media print{body,section,b,small{color:black;background:white}header,details,button,footer,#error{display:none}section{margin:0;padding:0}}
+</style>
+<header><a id="back">← TrapGuard</a><a id="lang"></a></header>
+<section><small id="tag"></small><h1></h1><p id="prompt"></p><div id="options"></div>
+<div aria-live="polite" id="result"></div><button hidden class="primary" id="print"></button></section>
+<details><summary></summary><p id="help"></p><input id="file" type="file" accept=".json">
+<form><div id="fields"></div><button class="primary" id="apply"></button> <button type="button" id="save"></button></form>
+<p role="alert" id="error"></p></details>
+<footer><a href="https://github.com/yelgoo/TrapGuard/issues/1" rel="noreferrer" id="feedback"></a></footer>
+<script>
+const $=s=>document.querySelector(s), de=new URLSearchParams(location.search).get('lang')==='de'
+const tr=(a,b)=>de?b:a
+document.documentElement.lang=tr('en','de')
+$('#back').href='index.html#drills'+tr('','-de')
+$('#lang').href=tr('?lang=de','?lang=en')
+$('#lang').textContent=tr('Deutsch','English')
+$('#tag').textContent=tr('STUDIO / FICTIONAL DRILL','STUDIO / FIKTIVE ÜBUNG')
+$('#feedback').textContent=tr('Which clue helped? Public feedback on GitHub ↗','Welcher Hinweis half? Öffentliches Feedback auf GitHub ↗')
+$('#print').textContent=tr('Print / Save as PDF','Drucken / Als PDF speichern')
+$('#print').onclick=()=>window.print()
+$('summary').textContent=tr('Create or import a drill','Übung erstellen oder importieren')
+$('#help').textContent=tr('Use fictional examples only. Pick the best option. Files stay in this tab. Export before leaving.','Nur erfundene Beispiele verwenden. Beste Antwort markieren. Dateien bleiben in diesem Tab. Vor dem Verlassen exportieren.')
+$('#file').ariaLabel=tr('Import JSON','JSON importieren')
+$('#apply').textContent=tr('Play drill','Übung starten')
+$('#save').textContent=tr('Export JSON','JSON speichern')
+function add(parent,tag,text){
+ const node=document.createElement(tag)
+ node.textContent=text
+ $(parent).append(node)
+ return node
+}
+const labels=[tr('Title','Titel'),tr('Situation','Situation')]
+for(const id of 'ABC')labels.push(id,tr('Explanation ','Begründung ')+id)
+const inputs=labels.map((label,i)=>{
+ const l=add('#fields','label',label)
+ const input=document.createElement(i===1?'textarea':'input')
+ input.required=true
+ input.maxLength=800
+ l.append(input)
+ if(i>=2 && i%2===0){
+  const radio=document.createElement('input')
+  radio.type='radio';radio.name='best';radio.value=i/2-1
+  add('#fields','label',tr('Best option ','Beste Antwort ')+label).prepend(radio)
+ }
+ return input
+})
+const radios=[...document.querySelectorAll('[name=best]')]
+function show(d){
+ const values=[d.title,d.prompt,...d.answers.flatMap(a=>[a.text,a.why])]
+ if(d.answers.length!==3 || !Number.isInteger(d.best) || !radios[d.best] ||
+    values.some(v=>typeof v!=='string'|| !v.trim() || v.length>800)) throw Error()
+ inputs.forEach((v,i)=>v.value=values[i])
+ radios[d.best].checked=true
+ $('h1').textContent=d.title
+ $('#prompt').textContent=d.prompt
+ $('#options').replaceChildren()
+ $('#result').replaceChildren()
+ $('#print').hidden=true
+ $('#error').textContent=''
+ d.answers.forEach((a,i)=>{
+  const button=add('#options','button','ABC'[i]+' · '+a.text)
+  button.onclick=()=>{
+   for(const b of $('#options').children)b.setAttribute('aria-pressed',String(b===button))
+   $('#result').replaceChildren()
+   add('#result','b',(i===d.best?'1/1':'0/1')+' · '+tr('Your choice: ','Ihre Wahl: ')+a.text)
+   add('#result','p',a.why)
+   if(i!==d.best)add('#result','p',tr('Better: ','Besser: ')+d.answers[d.best].text+' — '+d.answers[d.best].why)
+   $('#print').hidden=false
+  }
+ })
+ $('details').open=false
+}
+function invalid(){$('#error').textContent=tr('Check the JSON or fill every field (1–800 characters).','JSON prüfen oder alle Felder ausfüllen (1–800 Zeichen).')}
+$('#file').onchange=async e=>{
+ const f=e.target.files[0]
+ if(!f)return
+ try{if(f.size>65536)throw Error();show(JSON.parse(await f.text()))}catch{invalid()}
+ e.target.value=''
+}
+function draft(){
+ const v=inputs.map(x=>x.value.trim())
+ if(v.includes(''))throw Error()
+ return {title:v[0],prompt:v[1],best:radios.findIndex(r=>r.checked),
+ answers:radios.map((_,i)=>({text:v[2+i*2],why:v[3+i*2]}))}
+}
+$('form').onsubmit=e=>{e.preventDefault();try{show(draft());window.scrollTo(0,0)}catch{invalid()}}
+$('#save').onclick=()=>{
+ try{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(draft(),null,2)],{type:'application/json'}))
+  a.download='drill.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+  $('#error').textContent=''
+ }catch{invalid()}
+}
+show(de?{
+ title:'Ein Gast im Projektordner',prompt:'Eine Testdatei wurde um 14:02 Uhr geöffnet. Kurz davor wurde ein Gast zum Ordner eingeladen. Was prüfen Sie zuerst?',best:1,
+ answers:[{text:'Den Gast verantwortlich machen',why:'Eine Einladung belegt keinen Zugriff.'},
+ {text:'Ereignis sichern und die Zugriffskennung prüfen',why:'Vergleichen Sie die Kennung mit Gastkonto und Vorschau-Dienst. Halten Sie offene Fragen fest.'},
+ {text:'Den Hinweis ignorieren',why:'Die Ursache ist noch ungeklärt.'}]
+}:{
+ title:'A guest in the project folder',prompt:'A training file opened at 14:02, moments after a guest invitation. What do you check first?',best:1,
+ answers:[{text:'Blame the guest',why:'An invitation is not proof of access.'},
+ {text:'Preserve the event and check the access identity',why:'Compare the identity with the guest and preview service. Record what remains unknown.'},
+ {text:'Dismiss the alert',why:'The cause is still unknown.'}]
+})
+</script></html>

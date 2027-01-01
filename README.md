@@ -2,6 +2,8 @@
 
 # TrapGuard AI
 
+[Try Studio](https://trapguard.pages.dev/studio.html) · [Eigene Übung erstellen](https://trapguard.pages.dev/studio.html?lang=de) · [Authoring guide](docs/studio.md)
+
 [Try three quick drills](https://trapguard.pages.dev/#drills) · [Übungen auf Deutsch](https://trapguard.pages.dev/#drills-de) · [Give feedback](https://github.com/yelgoo/TrapGuard/issues/new?template=drill.yml)
 
 **Pilot invitation:** Pick one case before reading the explanation. Ask a teammate to decide independently. Which clue changed your minds? Share only fictional details. No sign-up is needed to practice. GitHub feedback is public.
@@ -13,6 +15,16 @@
 > **Training simulation only.** Every event is fictional. TrapGuard has no live sensors, production backend, AI inference, authentication or billing. Its response suggestions are written in advance.
 
 ![Desktop overview with sample alerts, activity and local trap counts](docs/dashboard.png)
+
+## Run a two-person drill
+
+Choose a case below. Send the same link to a teammate and decide separately before comparing your reasoning. The **Copy case link** button shares only the exercise number and language. Answers and notes stay out of the URL.
+
+| English | Deutsch |
+| --- | --- |
+| [Payroll preview](https://trapguard.pages.dev/#drills-1) | [Gehaltsliste](https://trapguard.pages.dev/#drills-de-1) |
+| [Shared link](https://trapguard.pages.dev/#drills-2) | [Geteilter Link](https://trapguard.pages.dev/#drills-de-2) |
+| [Backup exception](https://trapguard.pages.dev/#drills-3) | [Backup-Ausnahme](https://trapguard.pages.dev/#drills-de-3) |
 
 ## Why rehearse?
 
@@ -70,6 +82,8 @@ Open [localhost:8000](http://127.0.0.1:8000/). Use a consistent origin to retain
 
 ### Browser tests
 
+Run `python browser_test.py` with Playwright and Chromium for Studio import, export, PDF and layout checks.
+
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
@@ -80,7 +94,7 @@ The test uses fresh Chromium contexts at 1440 × 900 and 390 × 844. It checks c
 
 ## Deploy on Cloudflare Pages
 
-For an authorized deployment, make a clean folder containing only `index.html` and `_headers` at its root. In Workers & Pages, use [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) with that folder or its ZIP. No build command or environment variables are needed. Check the preview and verify the [response headers](https://developers.cloudflare.com/pages/how-to/add-custom-http-headers/) before promoting it. Publishing to GitHub alone does not update a Direct Upload project.
+For an authorized deployment, make a clean folder containing only `index.html`, `studio.html` and `_headers` at its root. In Workers & Pages, use [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) with that folder or its ZIP. No build command or environment variables are needed. Check the preview and verify the [response headers](https://developers.cloudflare.com/pages/how-to/add-custom-http-headers/) before promoting it. Publishing to GitHub alone does not update a Direct Upload project.
 
 ## Privacy and security boundaries
 

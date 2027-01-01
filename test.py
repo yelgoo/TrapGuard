@@ -24,6 +24,7 @@ def check(browser, url, width, height, capture):
 
     snap("landing" if width > 500 else "mobile")
     drill = find("#drills")
+    page.evaluate("Object.defineProperty(navigator,'clipboard',{value:undefined})")
     page.locator('a[href="#drills"]').first.click()
     expect(drill).to_be_in_viewport()
     for lang in ("en", "de"):
@@ -35,6 +36,14 @@ def check(browser, url, width, height, capture):
                 expected = ("Good choice", "Gute Wahl") if choice == correct else ("Review your decision", "Entscheidung prüfen")
                 expect(drill.locator(".answer")).to_contain_text(expected[lang=="de"])
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+            drill.locator("[data-share]").click()
+            fragment = "#drills" + ("-de" if lang == "de" else "") + "-" + str(i+1)
+            expect(drill.locator("[data-copied]")).to_have_text("https://trapguard.pages.dev/"+fragment)
+            page.evaluate("hash => location.hash = hash", fragment)
+            expect(drill.locator(".answer")).to_have_count(0)
+            expect(drill).to_have_attribute("lang", lang)
+            expect(drill.locator("[data-case]").nth(i)).to_have_attribute("aria-pressed", "true")
+            drill.locator("[data-answer]").nth(correct).click()
             drill.locator("[data-next]").click()
         drill.locator("[data-lang]").click()
     page.evaluate("window.scrollTo({top:0,behavior:'instant'})")

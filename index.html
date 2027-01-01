@@ -82,11 +82,23 @@ const cases=[
 [['Shared link','Geteilter Link'],['09:11 · A fictional supplier link was visited before the recipient opened the email. How do you distinguish a scanner from a person?','09:11 · Ein fiktiver Lieferantenlink wurde vor dem Öffnen der E-Mail aufgerufen. Wie unterscheiden Sie einen Scanner von einer Person?'],[['Compare mail gateway checks with the visit time and later activity.','Prüfungen des Mail-Gateways mit Besuchszeit und späteren Zugriffen vergleichen.'],['Assume the recipient clicked.','Von einem Klick des Empfängers ausgehen.'],['Dismiss all future link alerts.','Alle weiteren Linkmeldungen ignorieren.']],0,['A scanner can explain the first visit. Have the mail team check for a separate, later session before closing.','Ein Scanner kann den ersten Aufruf erklären. Das Mail-Team sollte vor dem Abschluss nach einer späteren separaten Sitzung suchen.']],
 [['Backup exception','Backup-Ausnahme'],['02:15 · A simulated database alert matches the backup window, but the recorded device is new. What belongs in the handoff?','02:15 · Eine simulierte Datenbankmeldung fällt ins Backup-Fenster. Das Gerät ist neu. Was gehört in die Übergabe?'],[['Only the usual backup time.','Nur die übliche Backup-Zeit.'],['A claim that someone stole records.','Die Behauptung, Daten seien gestohlen worden.'],['The unexpected device, a request to check changes and an owner with a deadline.','Das neue Gerät, die Prüfung der Änderungen und eine zuständige Person mit Frist.']],2,['Ask operations to match the job to an approved host change. Agree when to escalate if no change is documented.','Das Betriebsteam gleicht den Auftrag mit genehmigten Gerätewechseln ab. Legen Sie fest, wann ein fehlender Nachweis eskaliert wird.']]
 ]
-let de=location.hash==='#drills-de'?1:0,n=0,answer=-1
+let de=0,n=0,answer=-1
+function openCase(){
+ const match=/^#drills(-de)?(?:-([123]))?$/.exec(location.hash)
+ if(!match)return
+ de=match[1]?1:0
+ n=Number(match[2]||1)-1
+ answer=-1
+ render()
+ root.scrollIntoView()
+}
 function render(focus=false){
 const t=(a,b)=>de?b:a,c=cases[n],done=answer>=0
 root.lang=t('en','de')
-root.innerHTML=`<div class="line"><small>TRAPGUARD / ${t('FICTIONAL DRILLS','FIKTIVE ÜBUNGEN')}</small><button data-lang>${t('Deutsch','English')}</button></div>
+root.innerHTML=`<div class="line"><small>TRAPGUARD / ${t('FICTIONAL DRILLS','FIKTIVE ÜBUNGEN')}</small><button data-lang>${t('Deutsch','English')}</button>
+<button data-share>${t('Copy case link','Fall-Link kopieren')}</button>
+<a href="studio.html?lang=${root.lang}">${t('Create a drill + PDF','Übung erstellen + PDF')}</a>
+<span role="status" data-copied></span></div>
 <h2 id="drill-title" tabindex="-1">${t('What would you do first?','Was würden Sie zuerst tun?')}</h2>
 <div class="line">${cases.map((x,i)=>`<button data-case="${i}" aria-pressed="${n===i}">${i+1} · ${x[0][de]}</button>`).join('')}</div>
 <p>${c[1][de]}</p>
@@ -96,6 +108,15 @@ if(focus)root.querySelector(done?'.answer':'h2').focus()
 }
 root.onclick=e=>{
 const d=e.target.dataset
+if('share' in d){
+ const link='https://trapguard.pages.dev/#drills'+(de?'-de':'')+'-'+(n+1)
+ const status=root.querySelector('[data-copied]')
+ const label=de?'Link kopiert':'Link copied'
+ const fallback=()=>{status.textContent=link;status.style.overflowWrap='anywhere'}
+ if(!navigator.clipboard)return fallback()
+ navigator.clipboard.writeText(link).then(()=>{status.textContent=label},fallback)
+ return
+}
 if('lang' in d)de=1-de
 else if('case' in d){n=Number(d.case);answer=-1}
 else if('answer' in d)answer=Number(d.answer)
@@ -104,7 +125,8 @@ else return
 render(true)
 }
 render()
-if(location.hash==='#drills-de')window.addEventListener('load',()=>root.scrollIntoView())
+window.addEventListener('load',openCase)
+window.addEventListener('hashchange',openCase)
 })()
 </script>
 <div class="block" id="traps"><h2>Selected traps</h2><div class="gallery" id="gallery"></div></div>
