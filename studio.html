@@ -18,7 +18,7 @@ label{display:block;margin-top:12px}input[type=radio]{width:auto}#error{color:#f
 <details><summary></summary><p id="help"></p><input id="file" type="file" accept=".json">
 <form><div id="fields"></div><button class="primary" id="apply"></button> <button type="button" id="save"></button></form>
 <p role="alert" id="error"></p></details>
-<footer><a href="https://github.com/yelgoo/TrapGuard/issues/1" rel="noreferrer" id="feedback"></a></footer>
+<footer><a href="https://github.com/yelgoo/TrapGuard/issues/1" rel="noreferrer" id="feedback"></a><p><a href="https://github.com/yelgoo/TrapGuard/contribute" rel="noreferrer" target="_blank" id="join"></a></p></footer>
 <script>
 const $=s=>document.querySelector(s), de=new URLSearchParams(location.search).get('lang')==='de'
 const tr=(a,b)=>de?b:a
@@ -27,6 +27,7 @@ $('#back').href='index.html#drills'+tr('','-de')
 $('#lang').href=tr('?lang=de','?lang=en')
 $('#lang').textContent=tr('Deutsch','English')
 $('#tag').textContent=tr('STUDIO / FICTIONAL DRILL','STUDIO / FIKTIVE ÜBUNG')
+$('#join').textContent=tr('Build a better drill · starter tasks on GitHub ↗','Studio mitentwickeln · Einstiegsaufgaben auf GitHub ↗')
 $('#feedback').textContent=tr('Which clue helped? Public feedback on GitHub ↗','Welcher Hinweis half? Öffentliches Feedback auf GitHub ↗')
 $('#print').textContent=tr('Print / Save as PDF','Drucken / Als PDF speichern')
 $('#print').onclick=()=>window.print()

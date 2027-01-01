@@ -2,6 +2,8 @@
 
 # TrapGuard AI
 
+**First contribution** · [Import errors](https://github.com/yelgoo/TrapGuard/issues/3) · [Restart a drill](https://github.com/yelgoo/TrapGuard/issues/4) · [Setup & tests](CONTRIBUTING.md) · [Open tasks](https://github.com/yelgoo/TrapGuard/contribute)
+
 [Try Studio](https://trapguard.pages.dev/studio.html) · [Eigene Übung erstellen](https://trapguard.pages.dev/studio.html?lang=de) · [Authoring guide](docs/studio.md)
 
 [Try three quick drills](https://trapguard.pages.dev/#drills) · [Übungen auf Deutsch](https://trapguard.pages.dev/#drills-de) · [Give feedback](https://github.com/yelgoo/TrapGuard/issues/new?template=drill.yml)
