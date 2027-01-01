@@ -1,4 +1,6 @@
 # Studio
+
+For a group, open **Compare team votes** before choosing an answer. Tally A, B and C without names on one device. Choose a response to reveal the explanation. The printout includes the counts when the panel is open. Close the panel to omit them or clear counts to erase them.
 Open studio.html directly or build with `docker build -t trapguard .` and run
 `docker run --rm -p 127.0.0.1:8080:80 trapguard`. Visit /studio.html on port 8080.
 Append ?lang=de for German. Custom text stays in its original language.

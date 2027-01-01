@@ -2,7 +2,9 @@
 
 # TrapGuard AI
 
-**First contribution** · [Import errors](https://github.com/yelgoo/TrapGuard/issues/3) · [Restart a drill](https://github.com/yelgoo/TrapGuard/issues/4) · [Setup & tests](CONTRIBUTING.md) · [Open tasks](https://github.com/yelgoo/TrapGuard/contribute)
+**[15 ways to contribute](docs/start-here.md)** · [Import errors](https://github.com/yelgoo/TrapGuard/issues/3) · [Restart a drill](https://github.com/yelgoo/TrapGuard/issues/4) · [Setup & tests](CONTRIBUTING.md) · [Open tasks](https://github.com/yelgoo/TrapGuard/contribute)
+
+Try a team decision in one browser. Record A/B/C counts without names, choose an answer, and compare the reasoning in the printable report.
 
 [Try Studio](https://trapguard.pages.dev/studio.html) · [Eigene Übung erstellen](https://trapguard.pages.dev/studio.html?lang=de) · [Authoring guide](docs/studio.md)
 

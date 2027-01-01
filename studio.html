@@ -10,15 +10,21 @@ input,textarea,button{font:inherit;color:inherit;background:#0c1a20;border:1px s
 button,summary{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:#a1efcf;color:#a1efcf}
 button.primary{background:#a1efcf;color:#09221a;width:auto;font-weight:bold}
 label{display:block;margin-top:12px}input[type=radio]{width:auto}#error{color:#ffb390}
-@media print{body,section,b,small{color:black;background:white}header,details,button,footer,#error{display:none}section{margin:0;padding:0}}
+#team{border:1px solid #426267;border-radius:14px;padding:14px;margin:18px 0}
+#votes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#votes input{padding:9px;min-width:0}#team p{margin:4px 0}#tally{font-weight:bold}
+@media print{#teamToggle,#team{display:none}body,section,b,small{color:black;background:white}header,details,button,footer,#error{display:none}section{margin:0;padding:0}}
 </style>
 <header><a id="back">← TrapGuard</a><a id="lang"></a></header>
-<section><small id="tag"></small><h1></h1><p id="prompt"></p><div id="options"></div>
+<section><small id="tag"></small><h1></h1><p id="prompt"></p><button type="button" id="teamToggle" aria-expanded="false" aria-controls="team"></button>
+<div id="team" hidden><p id="teamHint"></p><div id="votes"></div>
+<p role="status" id="tally"></p><button id="clearVotes"></button></div>
+<div id="options"></div>
 <div aria-live="polite" id="result"></div><button hidden class="primary" id="print"></button></section>
 <details><summary></summary><p id="help"></p><input id="file" type="file" accept=".json">
 <form><div id="fields"></div><button class="primary" id="apply"></button> <button type="button" id="save"></button></form>
 <p role="alert" id="error"></p></details>
-<footer><a href="https://github.com/yelgoo/TrapGuard/issues/1" rel="noreferrer" id="feedback"></a><p><a href="https://github.com/yelgoo/TrapGuard/contribute" rel="noreferrer" target="_blank" id="join"></a></p></footer>
+<footer><a href="https://github.com/yelgoo/TrapGuard/issues/1" rel="noreferrer" id="feedback"></a><p><a href="https://github.com/yelgoo/TrapGuard/blob/main/docs/start-here.md" rel="noreferrer" target="_blank" id="join"></a></p></footer>
 <script>
 const $=s=>document.querySelector(s), de=new URLSearchParams(location.search).get('lang')==='de'
 const tr=(a,b)=>de?b:a
@@ -58,6 +64,36 @@ const inputs=labels.map((label,i)=>{
  return input
 })
 const radios=[...document.querySelectorAll('[name=best]')]
+const team=$('#team'), toggle=$('#teamToggle')
+toggle.textContent=tr('Compare team votes','Teamstimmen vergleichen')
+$('#teamHint').textContent=tr('Ask everyone to choose A, B or C privately. Enter counts only, then select the team decision below. Counts stay in this tab and appear on the printout.','Alle wählen für sich A, B oder C. Nur die Anzahl eintragen, dann unten die Teamentscheidung wählen. Die Zahlen bleiben in diesem Tab und erscheinen im Ausdruck.')
+$('#clearVotes').textContent=tr('Clear counts','Stimmen löschen')
+const counts=[...'ABC'].map(letter=>{
+ const label=add('#votes','label',letter)
+ const field=document.createElement('input')
+ field.type='number';field.min='0';field.max='999';field.step='1';field.placeholder='0'
+ field.addEventListener('input',tally)
+ label.append(field)
+ return field
+})
+function tally(){
+ const valid=counts.every(el=>el.validity.valid)
+ const values=counts.map(el=>Number(el.value))
+ const total=values.reduce((a,b)=>a+b,0)
+ const text=valid?tr('Votes','Stimmen')+' ('+total+') · '+values.map((n,i)=>'ABC'[i]+' '+n).join(' / '):tr('Use whole counts from 0 to 999.','Ganze Zahlen von 0 bis 999 eingeben.')
+ $('#tally').textContent=text
+ const out=$('#result .votes')
+ if(out)out.textContent=valid && total && !team.hidden?text:''
+ $('#print').disabled=!team.hidden&&!valid
+}
+toggle.onclick=()=>{
+ team.hidden=!team.hidden
+ toggle.setAttribute('aria-expanded',String(!team.hidden))
+ tally()
+ if(!team.hidden)counts[0].focus()
+}
+function clearVotes(){counts.forEach(el=>el.value='');tally()}
+$('#clearVotes').onclick=clearVotes
 function show(d){
  const values=[d.title,d.prompt,...d.answers.flatMap(a=>[a.text,a.why])]
  if(d.answers.length!==3 || !Number.isInteger(d.best) || !radios[d.best] ||
@@ -69,6 +105,7 @@ function show(d){
  $('#options').replaceChildren()
  $('#result').replaceChildren()
  $('#print').hidden=true
+ clearVotes()
  $('#error').textContent=''
  d.answers.forEach((a,i)=>{
   const button=add('#options','button','ABC'[i]+' · '+a.text)
@@ -78,6 +115,8 @@ function show(d){
    add('#result','b',(i===d.best?'1/1':'0/1')+' · '+tr('Your choice: ','Ihre Wahl: ')+a.text)
    add('#result','p',a.why)
    if(i!==d.best)add('#result','p',tr('Better: ','Besser: ')+d.answers[d.best].text+' — '+d.answers[d.best].why)
+   add('#result','p','').className='votes'
+   tally()
    $('#print').hidden=false
   }
  })

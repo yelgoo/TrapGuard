@@ -10,6 +10,8 @@ Contributions are provided under the [MIT License](LICENSE). The embedded Geist 
 
 ## First pull request
 
+[Pick one of 15 scoped tasks](docs/start-here.md) for a concrete starting point and test.
+
 [Import errors](https://github.com/yelgoo/TrapGuard/issues/3) · [Restart a drill](https://github.com/yelgoo/TrapGuard/issues/4)
 
 1. Check the issue for existing work. Describe a small change in English or German.
